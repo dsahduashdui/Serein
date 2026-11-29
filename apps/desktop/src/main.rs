@@ -77,6 +77,12 @@ use zeroize::Zeroizing;
 
 /// Run explicit offline checks before native startup, or launch the configured desktop client.
 fn main() -> eframe::Result {
+	// Some networks (observed on Russian ISPs) silently drop Discord TLS
+	// ClientHellos that do not offer the X25519MLKEM768 hybrid key share, while
+	// browsers and OpenSSL pass. Installing this provider with
+	// `prefer-post-quantum` enabled makes reqwest and the gateway connector offer
+	// the same post-quantum key share.
+	let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 	let camera_gateway_check = std::env::args().any(|arg| arg == "--demo-check-camera-gateway");
 	let camera_gateway_capture = std::env::args().any(|arg| {
 		arg == "--demo-camera-gateway-evidence"
